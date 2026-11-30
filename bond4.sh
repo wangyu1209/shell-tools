@@ -88,7 +88,8 @@ elif [ "$upnetwork_num" -eq 2 ]; then
     echo "ADAPTER NAME: $ETH1 and $ETH2"
 
     # ---- 获取 IPv4 信息 ----
-    bond4_ipaddr=$(curl -4s --max-time 10 ip.sb)
+    default_if=$(ip -4 route show default | awk 'NR==1 {print $5}')
+    bond4_ipaddr=$(ip -4 addr show dev "default_if" | awk '$1 == "inet" {split($2, arr, "/"); print arr[1]; exit}')
     if [ -z "$bond4_ipaddr" ]; then
         echo -e "\e[1;33;41m***获取 IPv4 公网地址失败，请检查网络，程序退出***\e[0m"
         exit 1
